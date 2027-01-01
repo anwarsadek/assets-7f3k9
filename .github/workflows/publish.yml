@@ -1,0 +1,23 @@
+name: Publish release
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish Private Vault
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for f in *.png; do
+            n=$(printf '%s' "$f" | tr '-' '_')
+            if [ "$f" != "$n" ]; then git mv "$f" "$n"; fi
+          done
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git commit -m "Use underscore image names" || true
+          git push origin HEAD:main
+          gh release create build43 vault.apk --target main --latest --title "Private Vault Build 43" --notes "Private Vault for Android by Anowar Sadek. Tap vault.apk under Assets to download and install. Guide videos and screenshots are on the main page."
